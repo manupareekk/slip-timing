@@ -1,0 +1,7 @@
+__pycache__/
+*.zip
+*.log
+_*.png
+_t.py
+_render.out
+social/slip_video_*.png
