@@ -10,7 +10,7 @@ assumptions, not as hardware benchmarks.
 
 ![Panda video frame](social/panda_frame.png)
 
-Videos: [`social/slip_video_vertical.mp4`](social/slip_video_vertical.mp4) (4:5 social cut, `python social_arm_short.py`),
+Videos: [`social/slip_video_vertical.mp4`](social/slip_video_vertical.mp4) (4:5 social cut, single 15 N pull, `python social_arm_short.py`),
 [`social/slip_video_panda.mp4`](social/slip_video_panda.mp4) (Franka Panda, 15 N vs 50 N grip, full traces) and
 [`social/slip_video.mp4`](social/slip_video.mp4) (2D pad view).
 
