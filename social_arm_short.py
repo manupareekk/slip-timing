@@ -13,7 +13,7 @@ RED, GREEN, ORANGE, INK = "#d7191c", "#1a9850", "#e66101", "#222222"
 
 CAP = ["A Panda pulls a heavy drawer\nwith a 15 N grip.",
        f"{T_TAC:.0f} ms: the fingertip says it's slipping.\nThe wrist force still looks normal.",
-       f"{T_WR:.0f} ms: the wrist force starts dropping.\nNow the wrist sees a problem.",
+       f"{T_WR:.0f} ms: the wrist force starts dropping.",
        f"{T_LOSS:.0f} ms: the handle is out of the fingers.",
        f"Warning before the handle left:\nfingertip {T_LOSS - T_TAC:.0f} ms, wrist {T_LOSS - T_WR:.0f} ms"]
 seq = []
@@ -38,10 +38,10 @@ badge = axI.text(0.03, 0.83, "", transform=axI.transAxes, fontsize=18, weight="b
 pa = fig.add_axes([0.74, 0.49, 0.22, 0.08]); pim = pa.imshow(np.ones((M.NY, M.NX, 3)), interpolation="nearest")
 pa.set_xticks([]); pa.set_yticks([]); pa.set_title("fingertip pad: red = slipping", fontsize=12, color="0.25", pad=4)
 
-axT = fig.add_axes([0.13, 0.29, 0.82, 0.13]); axW = fig.add_axes([0.13, 0.105, 0.82, 0.13], sharex=axT)
+axT = fig.add_axes([0.13, 0.275, 0.82, 0.14]); axW = fig.add_axes([0.13, 0.075, 0.82, 0.14], sharex=axT)
 lt, = axT.plot([], [], color=GREEN, lw=3.5); lw_, = axW.plot([], [], color=ORANGE, lw=3.5)
 axT.axhline(10, color="0.5", ls=":", lw=1.5); axT.text(228, 13, "alarm level", color="0.45", fontsize=11, ha="right")
-axT.set_ylim(0, 100); axT.set_ylabel("% of grip\nslipping"); axW.set_ylim(-2, 33); axW.set_ylabel("pull force\n(N)")
+axT.set_ylim(0, 100); axT.set_ylabel("slip signal\n(%)"); axW.set_ylim(-2, 33); axW.set_ylabel("pull force\n(N)")
 axT.set_xlim(-20, 230); axW.set_xlabel("ms since pull start"); plt.setp(axT.get_xticklabels(), visible=False)
 axT.set_title("Fingertip sensor", loc="left", fontsize=16, weight="bold", color=GREEN)
 axW.set_title("Wrist force sensor", loc="left", fontsize=16, weight="bold", color=ORANGE)
@@ -55,8 +55,6 @@ loss = [a.axvline(T_LOSS, color=RED, lw=2.5, visible=False) for a in (axT, axW)]
 loss.append(axT.text(T_LOSS + 3, 0.93, f"handle out\n{T_LOSS:.0f} ms", transform=axT.get_xaxis_transform(), color=RED,
                      fontsize=13, weight="bold", va="top", visible=False))
 marks.append((T_LOSS, loss))
-fig.text(0.5, 0.012, "MuJoCo sim. The Panda replays the hand motion of a taxel-pad run.\nSensor noise, rates and pad values are assumptions.",
-         fontsize=11.5, color="0.4", ha="center", va="bottom")
 
 COL_NONE, COL_STUCK, COL_SLIP = (0.85, 0.85, 0.85), (0.10, 0.60, 0.31), (0.84, 0.10, 0.11)
 def pad_img(i):
