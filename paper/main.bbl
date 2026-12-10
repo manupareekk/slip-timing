@@ -1,0 +1,161 @@
+\begin{thebibliography}{19}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Chen et~al.(2018)Chen, Khamis, Birznieks, Lepora, and
+  Redmond]{chen2018tactile}
+Wei Chen, Heba Khamis, Ingvars Birznieks, Nathan~F. Lepora, and Stephen~J.
+  Redmond.
+\newblock Tactile sensors for friction estimation and incipient slip
+  detection---toward dexterous robotic manipulation: A review.
+\newblock \emph{IEEE Sensors Journal}, 18\penalty0 (22):\penalty0 9049--9064,
+  2018.
+\newblock \doi{10.1109/JSEN.2018.2868340}.
+
+\bibitem[Chi et~al.(2024)Chi, Xu, Pan, Cousineau, Burchfiel, Feng, Tedrake, and
+  Song]{chi2024umi}
+Cheng Chi, Zhenjia Xu, Chuer Pan, Eric Cousineau, Benjamin Burchfiel, Siyuan
+  Feng, Russ Tedrake, and Shuran Song.
+\newblock Universal manipulation interface: In-the-wild robot teaching without
+  in-the-wild robots.
+\newblock In \emph{Proc. Robotics: Science and Systems (RSS)}, 2024.
+\newblock \doi{10.15607/RSS.2024.XX.045}.
+
+\bibitem[Crooks et~al.(2016)Crooks, Vukasin, O'Sullivan, Messner, and
+  Rogers]{crooks2016finray}
+Whitney Crooks, Gabrielle Vukasin, Maeve O'Sullivan, William Messner, and Chris
+  Rogers.
+\newblock Fin ray effect inspired soft robotic gripper: From the {RoboSoft}
+  grand challenge toward optimization.
+\newblock \emph{Frontiers in Robotics and AI}, 3:\penalty0 70, 2016.
+\newblock \doi{10.3389/frobt.2016.00070}.
+
+\bibitem[Dong et~al.(2017)Dong, Yuan, and Adelson]{dong2017improved}
+Siyuan Dong, Wenzhen Yuan, and Edward~H. Adelson.
+\newblock Improved {GelSight} tactile sensor for measuring geometry and slip.
+\newblock In \emph{Proc. IEEE/RSJ Int. Conf. Intelligent Robots and Systems
+  (IROS)}, pages 137--144, 2017.
+\newblock \doi{10.1109/IROS.2017.8202149}.
+
+\bibitem[Haddadin et~al.(2017)Haddadin, De~Luca, and
+  Albu-Sch{\"a}ffer]{haddadin2017collisions}
+Sami Haddadin, Alessandro De~Luca, and Alin Albu-Sch{\"a}ffer.
+\newblock Robot collisions: A survey on detection, isolation, and
+  identification.
+\newblock \emph{IEEE Transactions on Robotics}, 33\penalty0 (6):\penalty0
+  1292--1312, 2017.
+\newblock \doi{10.1109/TRO.2017.2723903}.
+
+\bibitem[Haddadin et~al.(2022)Haddadin, Parusel, Johannsmeier, Golz, Gabl,
+  Walch, Sabaghian, J{\"a}hne, Hausperger, and Haddadin]{haddadin2022franka}
+Sami Haddadin, Sven Parusel, Lars Johannsmeier, Saskia Golz, Simon Gabl,
+  Florian Walch, Mohamadreza Sabaghian, Christoph J{\"a}hne, Lukas Hausperger,
+  and Simon Haddadin.
+\newblock The {Franka Emika} robot: A reference platform for robotics research
+  and education.
+\newblock \emph{IEEE Robotics \& Automation Magazine}, 29\penalty0
+  (2):\penalty0 46--64, 2022.
+\newblock \doi{10.1109/MRA.2021.3138382}.
+
+\bibitem[Howe and Cutkosky(1989)]{howe1989sensing}
+R.~D. Howe and M.~R. Cutkosky.
+\newblock Sensing skin acceleration for slip and texture perception.
+\newblock In \emph{Proc. IEEE Int. Conf. Robotics and Automation (ICRA)}, pages
+  145--150, 1989.
+\newblock \doi{10.1109/ROBOT.1989.99981}.
+
+\bibitem[Johansson and Westling(1984)]{johansson1984roles}
+R.~S. Johansson and G.~Westling.
+\newblock Roles of glabrous skin receptors and sensorimotor memory in automatic
+  control of precision grip when lifting rougher or more slippery objects.
+\newblock \emph{Experimental Brain Research}, 56\penalty0 (3), 1984.
+\newblock \doi{10.1007/BF00237997}.
+
+\bibitem[Johansson and Flanagan(2009)]{johansson2009coding}
+Roland~S. Johansson and J.~Randall Flanagan.
+\newblock Coding and use of tactile signals from the fingertips in object
+  manipulation tasks.
+\newblock \emph{Nature Reviews Neuroscience}, 10:\penalty0 345--359, 2009.
+\newblock \doi{10.1038/nrn2621}.
+
+\bibitem[Kappassov et~al.(2015)Kappassov, Corrales, and
+  Perdereau]{kappassov2015tactile}
+Zhanat Kappassov, Juan-Antonio Corrales, and V{\'e}ronique Perdereau.
+\newblock Tactile sensing in dexterous robot hands---review.
+\newblock \emph{Robotics and Autonomous Systems}, 74:\penalty0 195--220, 2015.
+\newblock \doi{10.1016/j.robot.2015.07.015}.
+
+\bibitem[Lambeta et~al.(2020)Lambeta, Chou, Tian, Yang, Maloon, Most, Stroud,
+  Santos, Byagowi, Kammerer, Jayaraman, and Calandra]{lambeta2020digit}
+Mike Lambeta, Po-Wei Chou, Stephen Tian, Brian Yang, Benjamin Maloon,
+  Victoria~Rose Most, Dave Stroud, Raymond Santos, Ahmad Byagowi, Gregg
+  Kammerer, Dinesh Jayaraman, and Roberto Calandra.
+\newblock {DIGIT}: A novel design for a low-cost compact high-resolution
+  tactile sensor with application to in-hand manipulation.
+\newblock \emph{IEEE Robotics and Automation Letters}, 5\penalty0 (3):\penalty0
+  3838--3845, 2020.
+\newblock \doi{10.1109/LRA.2020.2977257}.
+
+\bibitem[Melchiorri(2000)]{melchiorri2000slip}
+Claudio Melchiorri.
+\newblock Slip detection and control using tactile and force sensors.
+\newblock \emph{IEEE/ASME Transactions on Mechatronics}, 5\penalty0
+  (3):\penalty0 235--243, 2000.
+\newblock \doi{10.1109/3516.868914}.
+
+\bibitem[{MuJoCo developers}(2026)]{mujocodocs}
+{MuJoCo developers}.
+\newblock {MuJoCo} documentation: Computation.
+\newblock \url{https://mujoco.readthedocs.io/en/stable/computation/index.html},
+  2026.
+\newblock Accessed 2026-12-09.
+
+\bibitem[Olsson et~al.(1998)Olsson, {\AA}str{\"o}m, Canudas~de Wit,
+  G{\"a}fvert, and Lischinsky]{olsson1998friction}
+H.~Olsson, K.~J. {\AA}str{\"o}m, C.~Canudas~de Wit, M.~G{\"a}fvert, and
+  P.~Lischinsky.
+\newblock Friction models and friction compensation.
+\newblock \emph{European Journal of Control}, 4\penalty0 (3):\penalty0
+  176--195, 1998.
+\newblock \doi{10.1016/S0947-3580(98)70113-X}.
+
+\bibitem[Romeo and Zollo(2020)]{romeo2020methods}
+Rocco~A. Romeo and Loredana Zollo.
+\newblock Methods and sensors for slip detection in robotics: A survey.
+\newblock \emph{IEEE Access}, 8:\penalty0 73027--73050, 2020.
+\newblock \doi{10.1109/ACCESS.2020.2987849}.
+
+\bibitem[Todorov et~al.(2012)Todorov, Erez, and Tassa]{todorov2012mujoco}
+Emanuel Todorov, Tom Erez, and Yuval Tassa.
+\newblock {MuJoCo}: A physics engine for model-based control.
+\newblock In \emph{Proc. IEEE/RSJ Int. Conf. Intelligent Robots and Systems
+  (IROS)}, pages 5026--5033, 2012.
+\newblock \doi{10.1109/IROS.2012.6386109}.
+
+\bibitem[Veiga et~al.(2015)Veiga, van Hoof, Peters, and
+  Hermans]{veiga2015stabilizing}
+Filipe Veiga, Herke van Hoof, Jan Peters, and Tucker Hermans.
+\newblock Stabilizing novel objects by learning to predict tactile slip.
+\newblock In \emph{Proc. IEEE/RSJ Int. Conf. Intelligent Robots and Systems
+  (IROS)}, pages 5065--5072, 2015.
+\newblock \doi{10.1109/IROS.2015.7354090}.
+
+\bibitem[Wang et~al.(2022)Wang, Lambeta, Chou, and Calandra]{wang2022tacto}
+Shaoxiong Wang, Mike Lambeta, Po-Wei Chou, and Roberto Calandra.
+\newblock {TACTO}: A fast, flexible, and open-source simulator for
+  high-resolution vision-based tactile sensors.
+\newblock \emph{IEEE Robotics and Automation Letters}, 7\penalty0 (2):\penalty0
+  3930--3937, 2022.
+\newblock \doi{10.1109/LRA.2022.3146945}.
+
+\bibitem[Yuan et~al.(2017)Yuan, Dong, and Adelson]{yuan2017gelsight}
+Wenzhen Yuan, Siyuan Dong, and Edward~H. Adelson.
+\newblock {GelSight}: High-resolution robot tactile sensors for estimating
+  geometry and force.
+\newblock \emph{Sensors}, 17\penalty0 (12):\penalty0 2762, 2017.
+\newblock \doi{10.3390/s17122762}.
+
+\end{thebibliography}

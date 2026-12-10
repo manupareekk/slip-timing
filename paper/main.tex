@@ -1,0 +1,199 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\input{numbers.tex}
+\newcommand{\ms}{\,ms}
+
+\title{When Does the Wrist Notice? A Simulation Study of Fingertip Tactile versus Wrist Force/Torque Slip Detection Across Grippers and Tasks}
+\author{Manu Pareek\\Independent researcher}
+% TODO(author): add contact email, e.g. \\ \texttt{you@example.com}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A wrist force/torque (F/T) sensor measures the net wrench between a robot and what it holds. The internal squeeze of a parallel gripper cancels inside the hand, so the wrist cannot directly observe how close each fingertip is to sliding. We ask how much earlier a fingertip tactile array reports slip than wrist-based signals, and whether that earlier report matters for recovering the grasp. We build a MuJoCo model of two compliant fingertip pads made of spring-loaded taxels and run \nnRuns{} simulated pulls over 5 parameterized grippers and 7 slide or lift tasks, varying grip safety factor, pull speed and friction. On the \nnSlip{} pulls that slipped, a shear-field tactile detector sampled at 1\,kHz warned a median \ntacWarn\ms{} before the object left the fingers, against \nwristWarn\ms{} for a wrist force-drop detector with 0.05\,N noise and \njtWarn\ms{} with 1\,N noise; the tactile alarm came first on all \npairN{} slips. Dividing wrist pull force by the commanded grip force gave \nratioWarn\ms{}, close to tactile, but only when friction matched its assumption: on a handle with friction scaled by 0.4 it caught \nwetratioCaught{} of \nwetN{} slips. Wrist force-drop alarms also fired on every pull that held, so they are not slip-specific. In a grip-reflex experiment with 5\,ms latency, tactile-triggered boosts rescued \nrfxtac\% of non-saturated slips and wrist force-drop boosts \nrfxwrist\%. All results are simulation only, with assumed sensor and gripper parameters and no hardware validation; the tactile detector also alarmed on \ntacFANoSlip\% of pulls in which no taxel slipped.
+\end{abstract}
+
+\section{Introduction}
+Humans use fingertip tactile signals to detect slips and automatically adjust grip force to the friction of the object they hold \citep{johansson1984roles,johansson2009coding}. Robots more often rely on a wrist F/T sensor or on joint-torque estimates, which are already present on arms such as the Franka Emika robot \citep{haddadin2022franka} and are widely used for contact and collision detection \citep{haddadin2017collisions}. A recurring practical question is whether fingertip tactile sensing is worth adding when the wrist already measures contact forces.
+
+The physical argument against relying on the wrist alone is simple. For a two-finger grasp, the normal forces from the two fingers are equal and opposite and cancel in the wrist wrench. The wrist sees the net tangential load the object exerts on the hand, which tracks the task resistance, not the margin between that load and the friction limit at each pad. Partial slip, in which the low-pressure edges of a pad slide while its centre still sticks, can therefore develop without any change in the wrist signal. The wrist signal changes once enough of the contact slides that the transmitted load falls.
+
+This paper quantifies that argument in simulation. We report (i) how long after slip begins each detector fires, (ii) how much warning each gives before the object is lost, (iii) how often each fires on grasps that hold, and (iv) whether the warning is long enough for a grip-force reflex to recover the grasp. Our contribution is a reproducible, parameterized comparison across grippers and tasks with every number generated from released result files. We do not claim the absolute times transfer to hardware.
+
+\section{Related work}
+\paragraph{Slip detection.} Surveys by Romeo and Zollo \citep{romeo2020methods} and Chen et al.\ \citep{chen2018tactile} review slip sensing modalities and incipient-slip detection; Kappassov et al.\ \citep{kappassov2015tactile} review tactile sensing in robot hands. Early work detected slip from skin vibration \citep{howe1989sensing}. Melchiorri combined tactile and wrist force sensing for slip detection and control \citep{melchiorri2000slip}. Veiga et al.\ learned to predict slip from tactile data and used it to stabilize grasps \citep{veiga2015stabilizing}.
+\paragraph{Tactile sensors and simulation.} Vision-based sensors such as GelSight \citep{yuan2017gelsight,dong2017improved} and DIGIT \citep{lambeta2020digit} image a gel surface with a camera, so their effective sampling rate is the camera frame rate; we model this case with a 30\,Hz detector. TACTO simulates the images of such sensors \citep{wang2022tacto}. Our model is coarser: we simulate the contact force and shear displacement of each taxel directly, rather than sensor images.
+\paragraph{Grippers.} Our gripper categories include rigid parallel jaws and a soft Fin Ray style finger \citep{crooks2016finray}; low-cost hand-held grippers are increasingly used for data collection \citep{chi2024umi}, which motivates including a hobby-grade jaw.
+
+\section{Method}
+\subsection{Simulation setup}
+All experiments use MuJoCo \citep{todorov2012mujoco} with a 0.2\,ms time step, the implicit-fast integrator, elliptic friction cones, \texttt{impratio}$=20$ and 15 no-slip iterations. The hand is driven along the pull axis by a position actuator ($k_p=3000$\,N/m) that accelerates smoothly over 80\,ms to a constant speed $v$. Each fingertip pad is a grid of taxels on a dome of radius $R$, so edge taxels are recessed and carry less normal load. Each taxel is a small body on two spring-damper slide joints, one normal (stiffness $k_n$) and one tangential along the pull (stiffness $k_t$), both near critically damped, and carries a box contact geom with friction coefficient $\mu$. The two pads squeeze a handle with a commanded grip force. A wrist force sensor site sits between the arm and the hand.
+
+The grasped object is a slide joint with task-specific mass, viscous damping, Coulomb friction and a catch force (a detent or magnet) that acts over the first few millimetres of travel; the jug task instead lifts against gravity (Table~\ref{tab:tasks}). These are abstractions of the named tasks, not geometric or measured models of real cabinets, books or chargers.
+
+\subsection{Grippers and pad models}
+Table~\ref{tab:grippers} lists the five gripper categories. They are named after real devices to fix the order of magnitude, but most numbers are assumptions. Only the Franka Hand's 70\,N continuous force and the Robotiq 2F-85's 235\,N maximum come from manufacturer specifications; pad geometry, taxel stiffness, friction and the grip-force rise time are assumed for every gripper, and every value for the SO-ARM jaw, Fin-ray TPU finger and DIGIT-like gel pad is assumed.
+
+\begin{table}[t]
+\centering
+\caption{Gripper parameter sets (\texttt{setups.py}). $F_{\max}$ is the maximum grip force and $\tau$ the first-order grip-force rise time used by the reflex. Except for $F_{\max}$ of the Franka Hand and Robotiq 2F-85, all values are assumptions, not measurements.}
+\label{tab:grippers}
+\small
+\input{tab_grippers.tex}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Task parameter sets (\texttt{setups.py}). Catch is a resisting force over the first 3--10\,mm of travel; $\mu$ scale multiplies the pad friction (0.4 for the simulated wet handle, which is an assumed reduction, not a measured wet coefficient).}
+\label{tab:tasks}
+\small
+\input{tab_tasks.tex}
+\end{table}
+
+\subsection{Ground-truth slip}
+At each 1\,ms sample we compute, for each taxel in contact (normal force $>0.01$\,N), the friction use $|f_t|/(\mu f_n)$ and the relative tangential velocity between taxel and handle. A taxel is slipping if its friction use exceeds 0.95 and its relative speed exceeds 1\,mm/s. We record the time of the first slipping taxel $t_{\mathrm{first}}$, the time at which slipping taxels carry 10\% of the total normal load $t_{10}$, the time at which they carry 90\% $t_{90}$, and the loss time $t_{\mathrm{loss}}$ at which the hand has moved past the handle by more than about half a pad length (at most 15\,mm) or the normal load drops below 10\% of the grip. A pull succeeds if the object reaches its target opening without loss.
+
+\subsection{Sensor models and detectors}
+All sensor rates, noise levels and latencies below are assumptions chosen to be plausible, not values identified from a specific device.
+\begin{description}
+\item[Tactile, 1\,kHz.] Each taxel reports its shear force $k_t\delta$ (with additive Gaussian noise, $\sigma=0.5$\,mN) and normal force (noise $\sigma=5$\,mN), with 2\,ms latency. Under full stick every contacting taxel has the same shear displacement; when edge taxels slip, their displacement saturates below the stuck centre. The feature is the share of normal load carried by contacting taxels whose shear is more than 15\% below the 90th percentile of the pad, computed only once that percentile exceeds 0.045\,N. The detector fires when the feature exceeds 10\% on either pad. It needs no friction coefficient.
+\item[Tactile, 30\,fps.] The same detector sampled at 30\,Hz with 15\,ms latency, standing in for camera-based gel sensors.
+\item[Wrist F/T force drop.] The wrist pull force plus Gaussian noise ($\sigma=0.05$\,N) is low-pass filtered (second-order Butterworth, 30\,Hz). The detector fires when the filtered force falls below its running maximum by five times the filtered noise standard deviation (at least 0.02\,N), once that maximum exceeds 1\,N.
+\item[Joint-torque-style estimate.] The same force-drop detector with $\sigma=1$\,N. This is a noise proxy for a wrist force estimated from joint torques; it does not model dynamics-model errors.
+\item[Wrist/grip ratio.] The filtered wrist force divided by twice the commanded grip force is the average friction use. The detector fires when it exceeds $0.8\,\mu_0$, where $\mu_0$ is the gripper's nominal dry friction. It is not told about the $\pm20\%$ friction jitter or the wet-handle scale, so it models a controller with a friction prior.
+\end{description}
+
+\subsection{Sweep and metrics}
+For each gripper and task we estimate the grip needed to hold, $F_{\mathrm{need}} = P/(2\mu)$, where $P$ sums the catch, Coulomb friction, damping at speed $v$, the inertial load of the 80\,ms acceleration and, for the jug, weight. The commanded grip is $\min(s F_{\mathrm{need}}, F_{\max})$ for safety factors $s\in\{0.6,0.9,1.3,1.8,2.6\}$, pull speeds $v\in\{0.1,0.25\}$\,m/s and friction multipliers $\{0.8,1.2\}$, giving $5\times7\times5\times2\times2=\nnRuns$ pulls, each with a single noise seed. In \npctCapped\% of pulls $sF_{\mathrm{need}}$ exceeded $F_{\max}$ and the grip was capped.
+
+For each slip we report: whether the detector fired before $t_{\mathrm{loss}}$ (caught); the delay from $t_{10}$ to the alarm; the warning $t_{\mathrm{loss}}-t_{\mathrm{alarm}}$ with its median, 10th and 90th percentiles and a bootstrap 95\% interval of the median (2000 resamples); and the alarm rate on pulls that did not slip. We give alarm rates for two subsets of non-slipping pulls: the \nnNoSlip{} pulls in which no taxel ever slipped, where any alarm is false, and the \nnHeldLow{} pulls in which slip stayed below 10\% of the load, where an early alarm is defensible but would still cause an unnecessary reaction.
+
+\section{Results}
+\subsection{A single pull}
+Figure~\ref{fig:featured} shows one pull of a heavy soft-close drawer (8\,kg, 40\,N\,s/m, 30\,N catch) with the original Franka-style jaw model ($10\times5$ taxels, 2\,mm pitch, 20\,mm dome, $k_n=1000$, $k_t=300$\,N/m, $\mu=0.8$, all assumed) at 0.2\,m/s, with the same detector types as the sweep (the tactile detector in this earlier model adds 2\,$\mu$m noise to shear displacement and gates on a 150\,$\mu$m 90th percentile; see \texttt{sim.py}). With 15\,N grip the first edge taxel slips at \nFeatTFirst\ms{}, slipping taxels pass 10\% of the load at \nFeatTInc\ms{}, the tactile detector fires at \nFeatDetTacFastOneZero\ms{}, the wrist force-drop detector at \nFeatDetWrist\ms{}, and the handle leaves the fingers at \nFeatTLoss\ms{}: \nfeatWarnTac\ms{} of tactile warning against \nfeatWarnWrist\ms{} from the wrist. At the tactile alarm, slipping taxels carried \nfeatSlipFracAtTac\% of the load, yet the filtered wrist force differed by only \nfeatWristGapAtTac\,N from a 50\,N pull that held. In that 50\,N pull, the wrist force-drop detector fired at \nHeldDetWrist\ms{} when the catch released, although nothing was lost. The 10\% tactile detector did not fire on the held pull; a more sensitive 5\% threshold did, at \nHeldDetTacFast\ms{}. Figure~\ref{fig:pad} shows the slip front moving inward from the pad edges.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{fig_featured.pdf}
+\caption{Featured pull of a heavy soft-close drawer. Top: filtered wrist pull force for 15\,N (slips) and 50\,N (holds) grip, with alarm and loss times for the 15\,N pull and the wrist alarm on the held 50\,N pull (dotted). Bottom: true share of normal load on slipping taxels and the tactile feature for the 15\,N pull; the grey line is the 10\% threshold.}
+\label{fig:featured}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{fig_pad.pdf}
+\caption{One $10\times5$ pad of the featured 15\,N pull (pull direction horizontal). White: no contact; light blue: stuck; red: slipping.}
+\label{fig:pad}
+\end{figure}
+
+\subsection{Detection across grippers and tasks}
+Of \nnRuns{} pulls, \nnSlip{} slipped and \nnHeld{} held. Once 10\% of the load was slipping, a slip took a median \nwinMed\ms{} to become a loss, with per-gripper-and-task medians from \nwinCellMin{} to \nwinCellMax\ms{}. Most of that window is gross sliding: the median time from $t_{10}$ to $t_{90}$ was \ntenToGrossMed\ms{} and from $t_{90}$ to loss \ngrossToLossMed\ms{}.
+
+Table~\ref{tab:detect} and Figure~\ref{fig:warning} summarize detection. The 1\,kHz tactile detector fired a median \ntacAfterTen\ms{} after $t_{10}$ and the 0.05\,N wrist detector \nwristAfterTen\ms{} after it. On all \npairN{} slips the tactile alarm preceded the wrist force-drop alarm, by a median of \npairDiffMed\ms{} (Wilcoxon signed-rank $p<\npairP$). Raising wrist noise from 0.05\,N to 1\,N cut the median warning from \nwristWarn{} to \njtWarn\ms{}. We did not test noise below 0.05\,N, but we expect lower noise to help little: even at 0.05\,N the force-drop alarm came a median \nwristAfterTen\ms{} after $t_{10}$, and a force-drop detector cannot fire before the transmitted load actually falls. The tactile median warning exceeded the wrist force-drop median on all \nnTasks{} tasks (Table~\ref{tab:bytask}) and all five grippers. Figure~\ref{fig:heatmap} shows the extra warning per gripper and task.
+
+The wrist/grip ratio was the strongest wrist-based detector, with a median warning of \nratioWarn\ms{}, because it uses the commanded grip force and a friction prior that the force-drop detector lacks. It missed \the\numexpr 100-\nratioCaught\relax\% of slips overall. Its failure is concentrated where friction differs from the prior: on the wet handle ($\mu$ scaled by 0.4) it caught \nwetratioCaught{} of \nwetN{} slips, while both tactile detectors and both force-drop detectors caught all \nwetN.
+
+The force-drop detectors fired on every pull that did not slip (Table~\ref{tab:detect}), because pull force also falls when a catch releases or a task's resistance changes. They are therefore not slip detectors in isolation. The tactile detectors also alarmed on non-slipping pulls: \ntacFANoSlip\% of pulls with no slipping taxel at 1\,kHz. These alarms come from uneven shear on curved pads, which our threshold does not separate from partial slip, and they are a calibration weakness of our detector, not a physical result.
+
+\begin{table}[t]
+\centering
+\caption{Detection over \nnSlip{} simulated slips. Warning is $t_{\mathrm{loss}}-t_{\mathrm{alarm}}$ (ms): median [bootstrap 95\% CI] and 10th--90th percentile. Alarm rates are on the \nnNoSlip{} pulls with no slipping taxel and the \nnHeldLow{} pulls with $<10\%$ slipping load.}
+\label{tab:detect}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Detector & Caught & After $t_{10}$ & Warning & P10--P90 & \multicolumn{2}{c}{Alarm rate (\%)}\\
+ & (\%) & (ms) & (ms) & (ms) & no slip & $<$10\% slip\\
+\midrule
+Tactile 1\,kHz & \ntacCaught & \ntacAfterTen & \ntacWarn{} [\ntacWarnLo, \ntacWarnHi] & \ntacWarnPten--\ntacWarnPninety & \ntacFANoSlip & \ntacFALow\\
+Tactile 30\,fps & \ncamCaught & \ncamAfterTen & \ncamWarn{} [\ncamWarnLo, \ncamWarnHi] & \ncamWarnPten--\ncamWarnPninety & \ncamFANoSlip & \ncamFALow\\
+Wrist/grip ratio & \nratioCaught & \nratioAfterTen & \nratioWarn{} [\nratioWarnLo, \nratioWarnHi] & \nratioWarnPten--\nratioWarnPninety & \nratioFANoSlip & \nratioFALow\\
+Wrist drop, 0.05\,N & \nwristCaught & \nwristAfterTen & \nwristWarn{} [\nwristWarnLo, \nwristWarnHi] & \nwristWarnPten--\nwristWarnPninety & \nwristFANoSlip & \nwristFALow\\
+Wrist drop, 1\,N & \njtCaught & \njtAfterTen & \njtWarn{} [\njtWarnLo, \njtWarnHi] & \njtWarnPten--\njtWarnPninety & \njtFANoSlip & \njtFALow\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Median warning before loss (ms) by task and by gripper.}
+\label{tab:bytask}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & Tactile 1\,kHz & Wrist/grip ratio & Wrist drop 0.05\,N\\
+\midrule
+Light drawer & \nTaskDrawerLightTac & \nTaskDrawerLightRatio & \nTaskDrawerLightWrist\\
+Soft-close drawer & \nTaskDrawerSoftcloseTac & \nTaskDrawerSoftcloseRatio & \nTaskDrawerSoftcloseWrist\\
+Magnetic cabinet & \nTaskCabinetMagnetTac & \nTaskCabinetMagnetRatio & \nTaskCabinetMagnetWrist\\
+Jug lift & \nTaskJugLiftTac & \nTaskJugLiftRatio & \nTaskJugLiftWrist\\
+Tight book & \nTaskTightBookTac & \nTaskTightBookRatio & \nTaskTightBookWrist\\
+Unplug & \nTaskUnplugTac & \nTaskUnplugRatio & \nTaskUnplugWrist\\
+Wet handle & \nTaskWetHandleTac & \nTaskWetHandleRatio & \nTaskWetHandleWrist\\
+\midrule
+Franka Hand & \nGripperFrankaHandTac & \nGripperFrankaHandRatio & \nGripperFrankaHandWrist\\
+Robotiq 2F-85 & \nGripperRobotiqTwofEightFiveTac & \nGripperRobotiqTwofEightFiveRatio & \nGripperRobotiqTwofEightFiveWrist\\
+SO-ARM jaw & \nGripperSoArmJawTac & \nGripperSoArmJawRatio & \nGripperSoArmJawWrist\\
+Fin-ray TPU & \nGripperFinrayTpuTac & \nGripperFinrayTpuRatio & \nGripperFinrayTpuWrist\\
+DIGIT-like gel & \nGripperDigitGelTac & \nGripperDigitGelRatio & \nGripperDigitGelWrist\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{fig_warning.pdf}
+\caption{Warning before loss over \nnSlip{} slips. Boxes: interquartile range and median; whiskers: 10th and 90th percentiles.}
+\label{fig:warning}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.66\linewidth]{fig_heatmap.pdf}
+\caption{Median extra warning of the 1\,kHz tactile detector over the 0.05\,N wrist force-drop detector, per gripper and task (ms). ``--'': no pull slipped in that cell.}
+\label{fig:heatmap}
+\end{figure}
+
+\subsection{Reflex experiment}
+To test whether the warning is useful, we re-ran each of the \nnReflexBase{} slipping pulls whose grip was not capped with a reflex triggered by each detector and by an oracle that fires at $t_{10}$ (\nnReflexRuns{} runs). After a 5\,ms controller latency, the grip command rises toward the gripper's $F_{\max}$ with the gripper's time constant $\tau$. A run is rescued if the object reaches its target opening without loss. Rescue rates were: oracle \nrfxoracle\%, tactile 1\,kHz \nrfxtac\%, tactile 30\,fps \nrfxcam\%, wrist/grip ratio \nrfxratio\%, wrist force drop \nrfxwrist\%, and the 1\,N joint-torque-style estimate \nrfxjt\% (Figure~\ref{fig:reflex}). The gap was largest for the soft Fin-ray finger (\nrfxFinrayN{} runs per detector): tactile \nrfxFinraytac\%, wrist force drop \nrfxFinraywrist\%, 1\,N estimate \nrfxFinrayjt\%. On the wet handle, tactile-triggered reflexes rescued \nwettacSaved{} of \nwetReflexN{} pulls and ratio-triggered reflexes \nwetratioSaved{} of \nwetReflexN.
+
+Earlier warning cannot compensate for missing force. For the SO-ARM jaw, $sF_{\mathrm{need}}$ exceeded its assumed 25\,N maximum in \npctCappedSOARM\% of pulls, so only \nnReflexSOARM{} of its slips entered the reflex experiment; its rescue rates are not informative.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.66\linewidth]{fig_reflex.pdf}
+\caption{Share of non-capped slips rescued by a grip reflex triggered by each detector, per gripper. $n$ is the number of base pulls per detector.}
+\label{fig:reflex}
+\end{figure}
+
+\section{Limitations}
+\begin{itemize}
+\item \textbf{Simulation only.} No result here has been validated on hardware. Absolute times depend on assumed parameters and should not be read as device specifications.
+\item \textbf{Contact model.} Friction is a single coefficient per contact in MuJoCo's convex soft-contact model \citep{todorov2012mujoco,mujocodocs}. There is no static-to-kinetic friction drop, no stick-slip vibration and no rate- or state-dependent friction \citep{olsson1998friction}, all of which shape real slip onset and the vibration signals that real tactile sensors use \citep{howe1989sensing}. The MuJoCo documentation also notes that its contact solver can initiate slip only with some motion in the normal direction \citep{mujocodocs}. Our pads are arrays of point-like taxels on springs, not a continuum gel.
+\item \textbf{Assumed parameters.} Sensor rates, noise, latency, taxel stiffness, pad friction and most gripper values are assumptions (Table~\ref{tab:grippers}). The joint-torque case is a noise proxy only.
+\item \textbf{Simplified tasks.} Tasks are one-degree-of-freedom slide or lift joints with parameterized resistance, not scanned objects. Pulls are along a single axis, with no torsional or rotational slip.
+\item \textbf{Detector calibration.} The tactile threshold was not tuned per gripper and alarms on \ntacFANoSlip\% of pulls with no slipping taxel. The wrist force-drop detector fires on every pull. A practical system would fuse signals; we did not test fusion.
+\item \textbf{Optimistic reflex.} Boosting grip has no cost in simulation, so false alarms are free and rescue rates are upper bounds. Each configuration uses one noise seed.
+\item \textbf{Featured run.} The single-pull example uses an earlier pad model ($10\times5$ taxels) than the sweep. A Panda-arm visualization in the repository replays this model's hand motion through inverse kinematics; it is not an independent contact simulation of the Panda fingers.
+\end{itemize}
+
+\section{Conclusion}
+In this model, fingertip shear sensing reported slip earlier than any wrist-only signal on every simulated slip, because partial slip develops while the net force the wrist measures is unchanged. A wrist estimate normalized by the commanded grip nearly closed the gap when friction matched its prior and failed when it did not. Plain wrist force drops were not specific to slip. The extra warning mattered most for soft, low-force fingers with short slip-to-loss windows, and did not help a gripper that lacked the force to hold. The next steps are per-gripper tactile calibration, a friction model with a static-to-kinetic transition, and measurements on physical pads and wrist sensors.
+
+\section*{Reproducibility and code availability}
+Code, result files and figure scripts are at \url{https://github.com/manupareekk/slip-timing}. Simulations use MuJoCo 3.17.0 and Python with NumPy, SciPy and pandas. \texttt{sweep2.py detect} and \texttt{sweep2.py reflex} produce \texttt{detect2.json} and \texttt{reflex2.json}; \texttt{make\_featured.py} produces the featured-run logs. From the repository root, \texttt{python paper/make\_held.py} re-runs the held 50\,N pull, \texttt{python paper/make\_numbers.py} writes every number in this paper to \texttt{paper/numbers.tex} and the parameter tables from \texttt{setups.py}, and \texttt{python paper/make\_figures.py} writes the figures.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
