@@ -36,7 +36,7 @@ def boot_med(x, B=2000):
     return np.percentile(b, 2.5), np.percentile(b, 97.5)
 for k, d in DET.items():
     w = ms(S.t_loss - S[d])
-    N[f"{k}Caught"] = 100 * S[d].notna().mean()
+    N[f"{k}Caught"] = 100 * (S[d] < S.t_loss).mean()  # alarm strictly before loss
     N[f"{k}AfterTen"] = ms(S[d] - S.t_inc).median()
     N[f"{k}Warn"] = w.median(); N[f"{k}WarnPten"] = w.quantile(0.1); N[f"{k}WarnPninety"] = w.quantile(0.9)
     lo, hi = boot_med(w); N[f"{k}WarnLo"], N[f"{k}WarnHi"] = lo, hi
@@ -60,7 +60,7 @@ N["nTasks"] = S.task.nunique()
 W = S[S.task == "wet_handle"]; FW = F[F.task == "wet_handle"]
 N["wetN"] = len(W)
 for k, d in DET.items():
-    N[f"wet{k}Caught"] = int(W[d].notna().sum())
+    N[f"wet{k}Caught"] = int((W[d] < W.t_loss).sum())
     fr = FW[FW.det == RFX[k]]; N[f"wet{k}Saved"] = int(fr.success.sum()); N["wetReflexN"] = len(fr)
 # reflex
 for k, r in RFX.items():
